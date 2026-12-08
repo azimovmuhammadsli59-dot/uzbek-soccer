@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UZ SOCCER GAMES — 3D Futbol O'yinlari Platformasi</title>
+    <meta
+      name="description"
+      content="O'zbek tilidagi professional 3D futbol o'yinlari platformasi — barcha yosh toifalari uchun 40 dan ortiq interaktiv Three.js futbol o'yinlari."
+    />
+    <meta property="og:title" content="UZ SOCCER GAMES — 3D Futbol O'yinlari Platformasi" />
+    <meta
+      property="og:description"
+      content="O'zbek tilidagi professional 3D futbol o'yinlari platformasi — barcha yosh toifalari uchun 40 dan ortiq interaktiv Three.js futbol o'yinlari."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Welcome & Age Selection Screen -->
+      <section id="welcome-screen" class="screen hidden" aria-label="Xush kelibsiz ekrani">
+        <div class="welcome-backdrop">
+          <img
+            src="/src/assets/images/hero_stadium_arena_1796708485717.jpg"
+            alt="Stadion panoramasi"
+            class="welcome-bg-img"
+            referrerpolicy="no-referrer"
+          />
+          <div class="welcome-scrim"></div>
+          <canvas id="welcome-3d-canvas" class="welcome-3d-canvas" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="welcome-container">
+          <div class="welcome-brand">
+            <span class="brand-mark">UZ SOCCER GAMES</span>
+          </div>
+
+          <!-- Step 1: Age Selection -->
+          <div id="age-step" class="welcome-step">
+            <div class="welcome-header">
+              <h1 class="welcome-title">Yoshingiz nechida?</h1>
+              <p class="welcome-subtitle">
+                Sizning yoshingizga mos keladigan maxsus 3D futbol o'yinlari to'plamini tayyorlaymiz.
+              </p>
+            </div>
+
+            <div id="age-cards-grid" class="age-cards-grid" role="list"></div>
+          </div>
+
+          <!-- Step 2: Name Registration -->
+          <div id="name-step" class="welcome-step hidden">
+            <button type="button" id="back-to-age-btn" class="text-back-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span>Yosh toifasini o'zgartirish</span>
+            </button>
+
+            <div class="name-card">
+              <div id="selected-age-preview" class="selected-age-summary"></div>
+              <h2 class="welcome-title">Ismingizni kiriting</h2>
+              <p class="welcome-subtitle">
+                Natijalaringiz, kuboklaringiz va virtual tangalaringiz shaxsiy profilingizda saqlanadi.
+              </p>
+
+              <form id="name-form" class="name-form" novalidate>
+                <div class="input-group">
+                  <label for="player-name-input" class="input-label">Futbolchi ismi</label>
+                  <input
+                    id="player-name-input"
+                    type="text"
+                    maxlength="24"
+                    autocomplete="nickname"
+                    placeholder="Masalan: Jasur"
+                    class="text-input"
+                    required
+                  />
+                  <p id="name-error" class="input-error hidden" role="alert"></p>
+                </div>
+
+                <button type="submit" id="continue-btn" class="primary-btn primary-btn-lg">
+                  <span>Davom etish</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Portal Shell -->
+      <div id="portal-shell" class="portal-shell hidden">
+        <!-- Top Bar Contract: 3 zones separated by gap-8 -->
+        <header class="top-header">
+          <a href="#bosh-sahifa" id="brand-home-link" class="brand-wordmark">UZ SOCCER GAMES</a>
+
+          <nav class="main-nav" aria-label="Asosiy menyu">
+            <button type="button" class="nav-link active" data-nav="home">Bosh sahifa</button>
+            <button type="button" class="nav-link" data-nav="all">Barcha o'yinlar</button>
+            <button type="button" class="nav-link" data-nav="new">Yangi o'yinlar</button>
+            <button type="button" class="nav-link" data-nav="popular">Mashhur o'yinlar</button>
+            <button type="button" class="nav-link" data-nav="favorites">Sevimli o'yinlar</button>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" id="open-profile-cta" class="primary-btn">
+              Mening profilim
+            </button>
+            <button type="button" id="mobile-menu-toggle" class="icon-btn mobile-only" aria-label="Menyuni ochish">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Mobile Slide Menu -->
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <div class="mobile-nav-inner">
+            <button type="button" class="mobile-nav-item active" data-nav="home">Bosh sahifa</button>
+            <button type="button" class="mobile-nav-item" data-nav="all">Barcha o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="new">Yangi o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="popular">Mashhur o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="favorites">Sevimli o'yinlar</button>
+            <button type="button" class="mobile-nav-item" data-nav="profile">Mening profilim</button>
+            <button type="button" class="mobile-nav-item" data-nav="settings">Sozlamalar</button>
+          </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="portal-main" class="portal-main">
+          <!-- Catalog / Home View -->
+          <section id="view-catalog" class="portal-view">
+            <!-- Hero Stadium Banner -->
+            <div class="hero-banner">
+              <div class="hero-media">
+                <img
+                  src="/src/assets/images/hero_stadium_arena_1796708485717.jpg"
+                  alt="UZ SOCCER GAMES stadioni"
+                  class="hero-img"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="hero-scrim"></div>
+                <canvas id="hero-3d-ball-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
+              </div>
+
+              <div class="hero-content">
+                <div class="hero-kicker" id="hero-age-label">Yosh toifasi: 10–15 yosh</div>
+                <h1 class="hero-greeting" id="hero-greeting">Xush kelibsiz, Futbolchi!</h1>
+                <p class="hero-description" id="hero-subtitle">
+                  Yoshingizga mos 10 ta noyob 3D futbol o'yini, turnirlar va maxsus mashg'ulotlar sizni kutmoqda.
+                </p>
+
+                <div class="hero-cta-row">
+                  <button type="button" id="quick-play-btn" class="primary-btn primary-btn-lg">
+                    Tezkor o'yinni boshlash
+                  </button>
+                  <button type="button" id="open-shop-shortcut" class="secondary-btn">
+                    Futbol do'koni
+                  </button>
+                  <button type="button" id="open-settings-shortcut" class="secondary-btn">
+                    Sozlamalar
+                  </button>
+                </div>
+
+                <div class="hero-stats-strip">
+                  <div class="hero-stat-item">
+                    <span class="stat-label">Virtual tangalar</span>
+                    <span class="stat-value tabular-nums" id="hero-coins">0</span>
+                  </div>
+                  <div class="hero-stat-item">
+                    <span class="stat-label">Jami gollar</span>
+                    <span class="stat-value tabular-nums" id="hero-goals">0</span>
+                  </div>
+                  <div class="hero-stat-item">
+                    <span class="stat-label">G'alabalar</span>
+                    <span class="stat-value tabular-nums" id="hero-wins">0</span>
+                  </div>
+                  <div class="hero-stat-item">
+                    <span class="stat-label">O'ynalgan o'yinlar</span>
+                    <span class="stat-value tabular-nums" id="hero-matches">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Workspace Search, Age Switcher & Category Filter Bar -->
+            <div class="catalog-toolbar">
+              <div class="toolbar-top-row">
+                <div class="search-box">
+                  <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input
+                    type="search"
+                    id="game-search-input"
+                    class="search-input"
+                    placeholder="O'yin nomini qidiring..."
+                    aria-label="O'yin nomini qidiring"
+                  />
+                </div>
+
+                <div class="age-switcher" role="group" aria-label="Yosh toifasini tanlash">
+                  <button type="button" class="age-tab-btn" data-age="3-5">3–5 yosh</button>
+                  <button type="button" class="age-tab-btn" data-age="6-9">6–9 yosh</button>
+                  <button type="button" class="age-tab-btn" data-age="10-15">10–15 yosh</button>
+                  <button type="button" class="age-tab-btn" data-age="16-20">16–20 yosh</button>
+                </div>
+              </div>
+
+              <div id="category-filters" class="category-filters" role="tablist" aria-label="O'yin turlari">
+                <button type="button" class="filter-tab active" data-filter="all">Barcha o'yinlar</button>
+                <button type="button" class="filter-tab" data-filter="penalty">Penalti</button>
+                <button type="button" class="filter-tab" data-filter="simulator">Futbol simulyatori</button>
+                <button type="button" class="filter-tab" data-filter="goalkeeper">Darvozabon</button>
+                <button type="button" class="filter-tab" data-filter="freekick">Erkin zarba</button>
+                <button type="button" class="filter-tab" data-filter="manager">Futbol menejeri</button>
+                <button type="button" class="filter-tab" data-filter="team">Jamoaviy futbol</button>
+                <button type="button" class="filter-tab" data-filter="street">Ko'cha futboli</button>
+              </div>
+            </div>
+
+            <!-- Section Title & Count -->
+            <div class="section-head">
+              <div>
+                <h2 id="catalog-section-title" class="section-title">Sizning yosh toifangizdagi o'yinlar</h2>
+                <p id="catalog-section-meta" class="section-meta">10 ta o'yin mavjud</p>
+              </div>
+              <button type="button" id="view-all-ages-btn" class="text-link-btn">
+                Barcha 40+ o'yinlarni ko'rish
+              </button>
+            </div>
+
+            <!-- Games Grid -->
+            <div id="games-grid" class="games-grid"></div>
+            <div id="games-empty" class="empty-state hidden">
+              <p class="empty-title">Mos keladigan o'yin topilmadi</p>
+              <p class="empty-desc">Qidiruv so'zini o'zgartiring yoki boshqa filtrni tanlang.</p>
+              <button type="button" id="reset-filters-btn" class="secondary-btn">Filtrlarni tozalash</button>
+            </div>
+          </section>
+
+          <!-- Profile, Shop & Settings View -->
+          <section id="view-profile" class="portal-view hidden">
+            <div class="profile-topbar">
+              <div>
+                <h1 class="section-title" id="profile-view-heading">Mening profilim</h1>
+                <p class="section-meta" id="profile-view-sub">Shaxsiy statistika, yutuqlar va futbol do'koni</p>
+              </div>
+
+              <div class="profile-subtabs" role="tablist">
+                <button type="button" class="subtab-btn active" data-profile-tab="overview">Statistika va Yutuqlar</button>
+                <button type="button" class="subtab-btn" data-profile-tab="shop">Futbol do'koni</button>
+                <button type="button" class="subtab-btn" data-profile-tab="settings">Sozlamalar</button>
+              </div>
+            </div>
+
+            <!-- Profile Tab: Overview -->
+            <div id="profile-tab-overview" class="profile-tab-panel">
+              <div class="profile-identity-card">
+                <div class="profile-avatar-wrap">
+                  <div class="profile-avatar" id="profile-avatar-initial">F</div>
+                  <div>
+                    <h2 id="profile-display-name" class="profile-name">Futbolchi</h2>
+                    <p id="profile-display-age" class="profile-age-meta">Yosh toifasi: 10–15 yosh</p>
+                  </div>
+                </div>
+
+                <div class="profile-edit-inline">
+                  <button type="button" id="edit-profile-toggle" class="secondary-btn">Profilni tahrirlash</button>
+                  <div class="coin-balance">
+                    <span class="coin-label">Balans</span>
+                    <span class="coin-amount tabular-nums" id="profile-coins">0</span>
+                    <span class="coin-unit">tanga</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Edit Profile Form (hidden by default) -->
+              <form id="edit-profile-form" class="edit-profile-panel hidden">
+                <div class="edit-form-grid">
+                  <div class="input-group">
+                    <label for="edit-name-input" class="input-label">Ismingiz</label>
+                    <input type="text" id="edit-name-input" maxlength="24" class="text-input" required />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-age-select" class="input-label">Yosh toifasi</label>
+                    <select id="edit-age-select" class="text-input">
+                      <option value="3-5">3–5 yosh (Kichkintoylar)</option>
+                      <option value="6-9">6–9 yosh (Yosh futbolchilar)</option>
+                      <option value="10-15">10–15 yosh (O'smirlar)</option>
+                      <option value="16-20">16–20 yosh (Professional)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="edit-form-actions">
+                  <button type="submit" class="primary-btn">Saqlash</button>
+                  <button type="button" id="cancel-edit-profile" class="secondary-btn">Bekor qilish</button>
+                </div>
+              </form>
+
+              <!-- Stats Grid -->
+              <div id="profile-stats-grid" class="stats-grid"></div>
+
+              <!-- Best Scores & Achievements -->
+              <div class="profile-split">
+                <div class="profile-block">
+                  <h3 class="block-title">Eng yaxshi natijalar</h3>
+                  <div id="best-scores-list" class="records-list"></div>
+                </div>
+                <div class="profile-block">
+                  <h3 class="block-title">Yutuqlar</h3>
+                  <div id="achievements-list" class="achievements-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Tab: Virtual Shop -->
+            <div id="profile-tab-shop" class="profile-tab-panel hidden">
+              <div class="shop-header-bar">
+                <div>
+                  <h2 class="block-title">Virtual futbol do'koni</h2>
+                  <p class="section-meta">O'yinlarda gol urib va g'alaba qozonib tanga yig'ing hamda yangi jihozlarni oching.</p>
+                </div>
+                <div class="coin-balance">
+                  <span class="coin-label">Tangalar</span>
+                  <span class="coin-amount tabular-nums" id="shop-coins">0</span>
+                </div>
+              </div>
+              <div id="shop-items-grid" class="shop-grid"></div>
+            </div>
+
+            <!-- Profile Tab: Settings -->
+            <div id="profile-tab-settings" class="profile-tab-panel hidden">
+              <div class="settings-panel">
+                <h2 class="block-title">O'yin va audio sozlamalari</h2>
+                <div class="settings-list">
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">Ovoz effektlari</div>
+                      <div class="setting-desc">To'p tepish, hushtak va stadion ovozlari</div>
+                    </div>
+                    <button type="button" id="toggle-sfx-btn" class="toggle-btn" aria-pressed="true">Yoqilgan</button>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">Fon musiqasi</div>
+                      <div class="setting-desc">Menyu va stadion ritmik musiqasi</div>
+                    </div>
+                    <button type="button" id="toggle-music-btn" class="toggle-btn" aria-pressed="true">Yoqilgan</button>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">3D grafika sifati</div>
+                      <div class="setting-desc">Qurilma quvvatiga mos soyalar va effektlar</div>
+                    </div>
+                    <select id="graphics-quality-select" class="text-input compact-select">
+                      <option value="auto">Avtomatik (Tavsiya etiladi)</option>
+                      <option value="high">Yuqori (Soyalar va effektlar)</option>
+                      <option value="low">Tezkor (Kuchsiz qurilmalar uchun)</option>
+                    </select>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">Sensorli boshqaruv (Mobil tugmalar)</div>
+                      <div class="setting-desc">Ekranda virtual joystik va zarba tugmalarini ko'rsatish</div>
+                    </div>
+                    <select id="touch-controls-select" class="text-input compact-select">
+                      <option value="auto">Avtomatik (Sensorli qurilmada)</option>
+                      <option value="on">Doim ko'rsatish</option>
+                      <option value="off">Yashirish</option>
+                    </select>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">Profilni almashtirish</div>
+                      <div class="setting-desc">Bosh ekran orqali yangi yosh va ism kiritish</div>
+                    </div>
+                    <button type="button" id="switch-account-btn" class="secondary-btn">Bosh ekranga qaytish</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="portal-footer">
+          <span>UZ SOCCER GAMES</span>
+          <span aria-hidden="true">·</span>
+          <span>O'zbekiston 3D Futbol O'yinlari Platformasi</span>
+          <span aria-hidden="true">·</span>
+          <span>Barcha natijalar qurilmangizda saqlanadi</span>
+        </footer>
+      </div>
+
+      <!-- 3D Game Arena Overlay -->
+      <section id="game-modal" class="game-modal hidden" aria-label="3D Futbol O'yini">
+        <div id="game-canvas-container" class="game-canvas-container"></div>
+
+        <!-- Game Loading Screen -->
+        <div id="game-loading-overlay" class="game-overlay">
+          <div class="game-overlay-card">
+            <div class="loading-pitch-bar"><div id="loading-progress-fill" class="loading-pitch-fill"></div></div>
+            <h2 id="loading-game-title" class="overlay-title">3D Stadion yuklanmoqda...</h2>
+            <p id="loading-game-desc" class="overlay-desc">Maydon va o'yinchilar tayyorlanmoqda</p>
+          </div>
+        </div>
+
+        <!-- Pre-Match Start Screen -->
+        <div id="game-start-overlay" class="game-overlay hidden">
+          <div class="game-overlay-card">
+            <div class="overlay-kicker" id="start-mode-label">O'yin rejimi</div>
+            <h2 id="start-game-title" class="overlay-title">O'yin nomi</h2>
+            <p id="start-game-objective" class="overlay-desc">Vazifa tavsifi</p>
+
+            <!-- Team Selection (visible for team/tournament/career modes) -->
+            <div id="team-select-box" class="team-select-box hidden">
+              <label for="team-select-dropdown" class="input-label">Jamoangizni tanlang</label>
+              <select id="team-select-dropdown" class="text-input">
+                <option value="uzbekistan">O'zbekiston (Oq-Ko'k)</option>
+                <option value="paxtakor">Paxtakor Toshkent (Sariq-Qora)</option>
+                <option value="bunyodkor">Bunyodkor (Ko'k-Oq)</option>
+                <option value="brazil">Braziliya (Sariq-Yashil)</option>
+                <option value="argentina">Argentina (Moviy-Oq)</option>
+                <option value="france">Fransiya (To'q Ko'k)</option>
+              </select>
+            </div>
+
+            <!-- Difficulty Selector (for older groups or adjustable) -->
+            <div id="difficulty-select-box" class="team-select-box">
+              <label for="difficulty-select-dropdown" class="input-label">Qiyinchilik darajasi</label>
+              <select id="difficulty-select-dropdown" class="text-input">
+                <option value="easy">Oson</option>
+                <option value="medium">O'rtacha</option>
+                <option value="hard">Qiyin (Pro)</option>
+              </select>
+            </div>
+
+            <div class="controls-preview" id="start-controls-hint">
+              <span>Harakat: WASD / Strelkalar</span>
+              <span aria-hidden="true">·</span>
+              <span>Zarba: Space</span>
+              <span aria-hidden="true">·</span>
+              <span>Pas: E</span>
+              <span aria-hidden="true">·</span>
+              <span>Tezlashish: Shift</span>
+            </div>
+
+            <div class="overlay-actions">
+              <button type="button" id="start-match-btn" class="primary-btn primary-btn-lg">O'yinni boshlash</button>
+              <button type="button" id="cancel-launch-btn" class="secondary-btn">Chiqish</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Scoreboard HUD -->
+        <div id="game-hud-top" class="game-hud-top hidden">
+          <div class="scoreboard-box">
+            <span class="team-tag home" id="hud-home-name">SIZ</span>
+            <span class="score-num tabular-nums" id="hud-home-score">0</span>
+            <span class="score-sep">:</span>
+            <span class="score-num tabular-nums" id="hud-away-score">0</span>
+            <span class="team-tag away" id="hud-away-name">RAQIB</span>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <span class="match-timer tabular-nums" id="hud-timer">01:30</span>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <span class="hud-objective-text" id="hud-objective-status">Maqsad: 0/5</span>
+          </div>
+
+          <!-- Tactical Manager Bar (only visible in Football Manager 3D) -->
+          <div id="manager-tactics-bar" class="manager-tactics-bar hidden">
+            <button type="button" class="tactic-btn" data-tactic="attack">Hujumkor</button>
+            <button type="button" class="tactic-btn active" data-tactic="balanced">Muvozanatli</button>
+            <button type="button" class="tactic-btn" data-tactic="defense">Himoyaviy</button>
+          </div>
+        </div>
+
+        <!-- Goal / Save / Stage Notification -->
+        <div id="goal-banner" class="goal-banner hidden" role="status">
+          <div id="goal-banner-text" class="goal-banner-text">GOOOL!</div>
+          <div id="goal-banner-sub" class="goal-banner-sub">+10 virtual tanga</div>
+        </div>
+
+        <!-- Shot Power Meter (Penalty / Free Kick / Shoot) -->
+        <div id="power-meter-wrap" class="power-meter-wrap hidden">
+          <span class="power-label">Zarba kuchi</span>
+          <div class="power-bar-track">
+            <div id="power-bar-fill" class="power-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Bottom Control Dock (Zero Viewport Occlusion) -->
+        <div id="game-bottom-dock" class="game-bottom-dock hidden">
+          <button type="button" id="toggle-dock-btn" class="dock-collapse-btn" title="Boshqaruv panelini yashirish/ko'rsatish">
+            Boshqaruv
+          </button>
+          <div id="dock-panel" class="dock-panel">
+            <button type="button" id="hud-pause-btn" class="hud-btn">Pauza</button>
+            <button type="button" id="hud-restart-btn" class="hud-btn">Qayta boshlash</button>
+            <button type="button" id="hud-camera-btn" class="hud-btn">Kamera</button>
+            <button type="button" id="hud-sound-btn" class="hud-btn">Ovoz: Yoq</button>
+            <button type="button" id="hud-fullscreen-btn" class="hud-btn">To'liq ekran</button>
+            <button type="button" id="hud-exit-btn" class="hud-btn hud-btn-danger">Chiqish</button>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Virtual Controls -->
+        <div id="touch-controls-layer" class="touch-controls-layer hidden">
+          <div id="virtual-joystick-zone" class="joystick-zone" aria-label="Harakat joystigi">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+
+          <div class="touch-action-pad">
+            <button type="button" id="touch-sprint-btn" class="touch-btn touch-btn-sm">Tez</button>
+            <button type="button" id="touch-pass-btn" class="touch-btn touch-btn-md">Pas</button>
+            <button type="button" id="touch-special-btn" class="touch-btn touch-btn-sm">Maxsus</button>
+            <button type="button" id="touch-shoot-btn" class="touch-btn touch-btn-lg">Zarba</button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="game-pause-overlay" class="game-overlay hidden">
+          <div class="game-overlay-card">
+            <h2 class="overlay-title">O'yin to'xtatildi</h2>
+            <p class="overlay-desc" id="pause-game-name">Pauza holati</p>
+            <div class="overlay-actions">
+              <button type="button" id="resume-match-btn" class="primary-btn primary-btn-lg">Davom etish</button>
+              <button type="button" id="pause-restart-btn" class="secondary-btn">Qayta boshlash</button>
+              <button type="button" id="pause-exit-btn" class="secondary-btn">Bosh menyuga chiqish</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match Result (Victory / Defeat) Overlay -->
+        <div id="game-result-overlay" class="game-overlay hidden">
+          <div class="game-overlay-card">
+            <div id="result-badge" class="overlay-kicker">Natija</div>
+            <h2 id="result-title" class="overlay-title">G'alaba!</h2>
+            <p id="result-subtitle" class="overlay-desc">Ajoyib o'yin ko'rsatdingiz!</p>
+
+            <div class="result-stats-row">
+              <div class="result-stat">
+                <span class="result-stat-label">Hisob</span>
+                <span class="result-stat-val tabular-nums" id="result-score">0 : 0</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-label">Olingan tanga</span>
+                <span class="result-stat-val tabular-nums" id="result-coins">+0</span>
+              </div>
+              <div class="result-stat">
+                <span class="result-stat-label">Ball</span>
+                <span class="result-stat-val tabular-nums" id="result-points">0</span>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button type="button" id="result-next-btn" class="primary-btn primary-btn-lg hidden">Keyingi bosqich</button>
+              <button type="button" id="result-replay-btn" class="primary-btn">Yana o'ynash</button>
+              <button type="button" id="result-exit-btn" class="secondary-btn">O'yinlardan chiqish</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "UZ SOCCER GAMES",
+  "description": "O'zbek tilidagi professional 3D futbol o'yinlari platformasi — barcha yosh toifalari uchun 40 dan ortiq interaktiv Three.js futbol o'yinlari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
